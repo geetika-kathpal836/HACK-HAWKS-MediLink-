@@ -1,0 +1,844 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ✨ Custom CSS Variables - Enhanced Color Palette */
+:root {
+  --primary: 0 191 166;          /* Teal */
+  --secondary: 33 150 243;       /* Blue */
+  --accent: 244 63 94;           /* Red/Pink */
+  --success: 34 197 94;          /* Green */
+  --warning: 251 146 60;         /* Orange */
+  --danger: 239 68 68;           /* Red */
+  --purple: 168 85 247;          /* Purple */
+  --indigo: 99 102 241;          /* Indigo */
+}
+
+/* ✨ Animation Keyframes */
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slide-in-from-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-up {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(0, 191, 166, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(0, 191, 166, 0.6);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes bounce-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ✨ Utility Animation Classes */
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out forwards;
+}
+
+.animate-slide-in {
+  animation: slide-in-from-left 0.4s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out forwards;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
+
+.animate-bounce-in {
+  animation: bounce-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* ✨ Enhanced Button Styles */
+.btn-primary {
+  background: linear-gradient(135deg, #00BFA6 0%, #00ACC1 100%);
+  color: white;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(0, 191, 166, 0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 191, 166, 0.6);
+  background: linear-gradient(135deg, #00ACC1 0%, #00BFA6 100%);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 191, 166, 0.4);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #2196F3 0%, #1E88E5 100%);
+  color: white;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(33, 150, 243, 0.6);
+  background: linear-gradient(135deg, #1E88E5 0%, #2196F3 100%);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+  color: white;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+}
+
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(34, 197, 94, 0.6);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  color: white;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+}
+
+.btn-danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6);
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+  color: white;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+}
+
+.btn-warning:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(249, 115, 22, 0.6);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid #00BFA6;
+  color: #00BFA6;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-outline:hover {
+  background: rgba(0, 191, 166, 0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 191, 166, 0.3);
+}
+
+/* ✨ Shadow Effects */
+.shadow-glow {
+  box-shadow: 0 0 20px rgba(0, 191, 166, 0.4);
+}
+
+.shadow-glow-lg {
+  box-shadow: 0 0 32px rgba(0, 191, 166, 0.5);
+}
+
+.shadow-glow-xl {
+  box-shadow: 0 0 48px rgba(0, 191, 166, 0.6);
+}
+
+.shadow-blue {
+  box-shadow: 0 4px 20px rgba(33, 150, 243, 0.3);
+}
+
+.shadow-purple {
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+}
+
+.shadow-pink {
+  box-shadow: 0 4px 20px rgba(244, 63, 94, 0.3);
+}
+
+.shadow-elevated {
+  box-shadow: 
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* ✨ Hover Effects */
+.hover-scale {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-scale:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.hover-lift {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+  transform: translateY(-8px);
+}
+
+/* Card hover effects */
+.card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 16px;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border-color: hsl(var(--primary) / 0.5);
+}
+
+/* ✨ Gradient Effects */
+.gradient-text {
+  background: linear-gradient(135deg, #00BFA6, #2196F3);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+}
+
+.gradient-primary {
+  background: linear-gradient(135deg, #00BFA6, #2196F3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gradient-primary:hover {
+  opacity: 0.95;
+  box-shadow: 0 10px 30px rgba(0, 191, 166, 0.3);
+  transform: translateY(-2px);
+}
+
+.gradient-blue-purple {
+  background: linear-gradient(135deg, #2196F3, #A855F7);
+}
+
+.gradient-green-blue {
+  background: linear-gradient(135deg, #22C55E, #00BFA6);
+}
+
+.gradient-red-pink {
+  background: linear-gradient(135deg, #EF4444, #F43F5E);
+}
+
+.gradient-orange-yellow {
+  background: linear-gradient(135deg, #F97316, #FBBF24);
+}
+
+/* ✨ Button Enhancements */
+.btn-glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+  color: white;
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+
+/* ✨ Card Styles - Enhanced */
+.card-elevated {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
+}
+
+.card-elevated:hover {
+  box-shadow:
+    0 15px 35px rgba(0, 0, 0, 0.15),
+    0 5px 15px rgba(0, 0, 0, 0.1);
+  transform: translateY(-4px);
+}
+
+.card-gradient {
+  background: linear-gradient(135deg, rgba(0, 191, 166, 0.1), rgba(33, 150, 243, 0.1));
+  border: 1px solid rgba(0, 191, 166, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.card-gradient:hover {
+  border-color: rgba(0, 191, 166, 0.4);
+  box-shadow: 0 8px 25px rgba(0, 191, 166, 0.15);
+}
+
+/* ✨ Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: linear-gradient(180deg, #f0f9ff, #f8fafc);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #00BFA6, #2196F3);
+  border-radius: 10px;
+  transition: background 0.3s ease;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #2196F3, #00BFA6);
+}
+
+/* ✨ Grid Background Pattern */
+.bg-grid {
+  background-image: 
+    linear-gradient(rgba(0, 191, 166, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 191, 166, 0.1) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-grid-purple {
+  background-image: 
+    linear-gradient(rgba(168, 85, 247, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.1) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ✨ Enhanced Text Effects */
+.text-glow {
+  text-shadow: 0 0 10px rgba(0, 191, 166, 0.4);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #00BFA6 0%, #2196F3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-blue-purple {
+  background: linear-gradient(135deg, #2196F3 0%, #A855F7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ✨ Input Enhancements */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+textarea,
+select {
+  transition: all 0.3s ease;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #00BFA6;
+  box-shadow: 0 0 0 3px rgba(0, 191, 166, 0.1);
+  background-color: rgba(0, 191, 166, 0.02);
+}
+
+/* ✨ Smooth Transitions */
+button, a, input, textarea, select {
+  transition: all 0.3s ease;
+}
+
+/* ✨ Focus States */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #00BFA6;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ✨ Badge Styles */
+.badge-primary {
+  background: linear-gradient(135deg, rgba(0, 191, 166, 0.2), rgba(0, 191, 166, 0.1));
+  border: 1px solid rgba(0, 191, 166, 0.3);
+  color: #00BFA6;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-success {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #16A34A;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-danger {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #DC2626;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ✨ Dark Mode Enhancements */
+@media (prefers-color-scheme: dark) {
+  .shadow-glow {
+    box-shadow: 0 0 20px rgba(0, 191, 166, 0.3);
+  }
+
+  .card-elevated {
+    background: linear-gradient(135deg, rgba(17, 24, 39, 0.9), rgba(31, 41, 55, 0.9));
+    border: 1px solid rgba(0, 191, 166, 0.1);
+  }
+
+  .card-gradient {
+    background: linear-gradient(135deg, rgba(0, 191, 166, 0.05), rgba(33, 150, 243, 0.05));
+    border: 1px solid rgba(0, 191, 166, 0.2);
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="date"],
+  input[type="time"],
+  textarea,
+  select {
+    background-color: rgba(31, 41, 55, 0.5);
+    color: #f1f5f9;
+    border-color: rgba(0, 191, 166, 0.2);
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="password"]:focus,
+  input[type="date"]:focus,
+  input[type="time"]:focus,
+  textarea:focus,
+  select:focus {
+    background-color: rgba(0, 191, 166, 0.05);
+    border-color: rgba(0, 191, 166, 0.4);
+  }
+}
+
+/* ✨ Animation Delays */
+.animate-delay-1 { animation-delay: 0.1s; }
+.animate-delay-2 { animation-delay: 0.2s; }
+.animate-delay-3 { animation-delay: 0.3s; }
+.animate-delay-4 { animation-delay: 0.4s; }
+.animate-delay-5 { animation-delay: 0.5s; }
+.animate-delay-6 { animation-delay: 0.6s; }
+
+/* ✨ Additional Animation Classes */
+.animate-slide-in-left {
+  animation: slide-in-from-left 0.4s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out forwards;
+}
+
+/* ✨ Responsive Utilities */
+.grid-responsive {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .grid-responsive {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ✨ Performance Optimization */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ✨ Utility Classes for Common Patterns */
+.text-center-md {
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .text-center-md {
+    text-align: center;
+  }
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gap-4 {
+  gap: 16px;
+}
+
+.gap-6 {
+  gap: 24px;
+}
+
+.rounded-xl {
+  border-radius: 16px;
+}
+
+.rounded-2xl {
+  border-radius: 24px;
+}
+
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
+
+/* ✨ Shadow Effects */
+.shadow-glow {
+  box-shadow: 0 0 20px rgba(0, 191, 166, 0.4);
+}
+
+.shadow-glow-lg {
+  box-shadow: 0 0 32px rgba(0, 191, 166, 0.5);
+}
+
+.shadow-glow-xl {
+  box-shadow: 0 0 48px rgba(0, 191, 166, 0.6);
+}
+
+/* ✨ Hover Effects */
+.hover-scale {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-scale:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Card hover effects */
+.card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 12px;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border-color: hsl(var(--primary) / 0.5);
+}
+
+/* ✨ Gradient Effects */
+.gradient-text {
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+}
+
+.gradient-primary {
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gradient-primary:hover {
+  opacity: 0.95;
+  box-shadow: 0 10px 30px rgba(0, 191, 166, 0.3);
+  transform: translateY(-2px);
+}
+
+/* ✨ Button Enhancements */
+.btn-glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+
+/* ✨ Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, hsl(var(--primary)), hsl(var(--secondary)));
+  border-radius: 10px;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, hsl(var(--secondary)), hsl(var(--primary)));
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+}
+
+/* ✨ Grid Background Pattern */
+.bg-grid {
+  background-image: 
+    linear-gradient(rgba(0, 191, 166, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 191, 166, 0.1) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ✨ Enhanced Text Effects */
+.text-glow {
+  text-shadow: 0 0 10px rgba(0, 191, 166, 0.4);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ✨ Card Styles */
+.card-elevated {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-elevated:hover {
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.15),
+    0 3px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* ✨ Smooth Transitions */
+button, a, input, textarea, select {
+  transition: all 0.3s ease;
+}
+
+/* ✨ Focus States */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ✨ Dark Mode Enhancements */
+@media (prefers-color-scheme: dark) {
+  .shadow-glow {
+    box-shadow: 0 0 20px rgba(0, 191, 166, 0.3);
+  }
+
+  .card-elevated {
+    background: linear-gradient(135deg, rgba(17, 24, 39, 0.8), rgba(31, 41, 55, 0.8));
+  }
+}
+
+/* ✨ Animation Delays */
+.animate-delay-1 { animation-delay: 0.1s; }
+.animate-delay-2 { animation-delay: 0.2s; }
+.animate-delay-3 { animation-delay: 0.3s; }
+.animate-delay-4 { animation-delay: 0.4s; }
+.animate-delay-5 { animation-delay: 0.5s; }
+.animate-delay-6 { animation-delay: 0.6s; }
+
+/* ✨ Additional Animation Classes */
+.animate-slide-in-left {
+  animation: slide-in-from-left 0.4s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out forwards;
+}
+
+/* ✨ Performance Optimization */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

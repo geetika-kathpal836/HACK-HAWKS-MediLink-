@@ -1,0 +1,1399 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Medicine Tester</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; }
+    #result-box { background:#f0f0f0; border:1px solid #ccc; padding:12px; margin-top:20px; white-space:pre-wrap; font-family:monospace; }
+    label, select { font-weight:600; }
+    .muted { color:#666; font-size:0.9rem; }
+    .loading { color: #0b6; font-weight:700; }
+    .error { color: #b00; font-weight:700; }
+  </style>
+</head>
+<body>
+  <h1>My AI Medicine Info Tester</h1>
+  <p class="muted">Test your Python app running on port 5000. Choose mode and upload an image.</p>
+
+  <label for="mode">Select Mode:</label>
+  <select id="mode">
+    <option value="read-text">OCR Only (Old API)</option>
+    <option value="verify-medicine">Fake/Real Detection (New API)</option>
+  </select>
+
+  <br><br>
+
+  <form id="upload-form">
+    <label for="image-file">Choose a medicine image:</label>
+    <input type="file" id="image-file" name="image" accept="image/*" />
+    <button type="submit">Submit</button>
+  </form>
+
+  <h2>Result:</h2>
+  <div id="result-box">Waiting for you to upload an image...</div>
+
+  <script>
+    const form = document.getElementById('upload-form');
+    const resultBox = document.getElementById('result-box');
+    const modeSelect = document.getElementById('mode');
+
+    // Helper to display JSON nicely
+    function showJSON(obj) {
+      resultBox.textContent = JSON.stringify(obj, null, 2);
+    }
+
+    // Prevent accidental form-autosubmit (some browsers submit on Enter)
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();                 // IMPORTANT: prevents page refresh
+      resultBox.className = '';
+      resultBox.textContent = 'Processing...';
+      resultBox.classList.add('loading');
+
+      const fileInput = document.getElementById('image-file');
+      if (!fileInput.files[0]) {
+        resultBox.className = 'error';
+        resultBox.textContent = 'Please choose an image first!';
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('image', fileInput.files[0]);
+
+      const mode = modeSelect.value;
+      let endpoint = '';
+      if (mode === 'read-text') endpoint = 'http://127.0.0.1:5000/api/read-text';
+      else if (mode === 'verify-medicine') endpoint = 'http://127.0.0.1:5000/api/verify-medicine';
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          body: formData
+        });
+
+        // handle non-JSON responses and non-200 statuses gracefully
+        let json;
+        try {
+          json = await resp.json();
+        } catch (err) {
+          resultBox.className = 'error';
+          resultBox.textContent = `Server did not return JSON (status ${resp.status}). Check server logs.`;
+          console.error('Non-JSON response:', err);
+          return;
+        }
+
+        // If server returned non-OK code, still show the JSON (debug)
+        if (!resp.ok) {
+          resultBox.className = 'error';
+          showJSON(json);
+          return;
+        }
+
+        // Success: show nicely
+        resultBox.className = '';
+        showJSON(json);
+
+      } catch (err) {
+        resultBox.className = 'error';
+        resultBox.textContent = 'A critical error occurred. Is your Python app running?';
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html> -->
+
+<!------------------------------------------------>
+
+<!-- ____________________________________________below deepseek_____________________________ -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Medicine Tester</title>
+
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      h2 {
+        color: #34495e;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+      }
+
+      h3 {
+        color: #2c3e50;
+        margin-top: 20px;
+      }
+
+      form {
+        margin: 20px 0;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      input[type="file"] {
+        margin-bottom: 15px;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        width: 100%;
+      }
+
+      button {
+        background-color: #3498db;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s;
+      }
+
+      button:hover {
+        background-color: #2980b9;
+      }
+
+      .result-box {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-top: 15px;
+        white-space: pre-wrap;
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+        min-height: 100px;
+        max-height: 500px;
+        overflow-y: auto;
+      }
+
+      .authentic {
+        border-left: 5px solid #27ae60;
+        background-color: #d5f4e6;
+      }
+
+      .suspicious {
+        border-left: 5px solid #e74c3c;
+        background-color: #fadbd8;
+      }
+
+      .warning {
+        border-left: 5px solid #f39c12;
+        background-color: #fef5e7;
+      }
+
+      .divider {
+        border: 0;
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          #3498db,
+          transparent
+        );
+        margin: 40px 0;
+      }
+
+      .status-indicator {
+        font-weight: bold;
+        font-size: 18px;
+        padding: 5px 10px;
+        border-radius: 5px;
+        display: inline-block;
+        margin-bottom: 10px;
+      }
+
+      .status-genuine {
+        background-color: #27ae60;
+        color: white;
+      }
+
+      .status-counterfeit {
+        background-color: #e74c3c;
+        color: white;
+      }
+
+      .status-unknown {
+        background-color: #f39c12;
+        color: white;
+      }
+
+      /* QR Scanner Styles */
+      #camera-container {
+        position: relative;
+        margin: 20px 0;
+      }
+
+      #qr-video {
+        background: #000;
+        border-radius: 10px;
+      }
+
+      #cam-error {
+        font-weight: bold;
+        margin: 10px 0;
+      }
+
+      #qr-status {
+        font-weight: bold;
+        color: #e74c3c;
+      }
+
+      .manual-qr-btn {
+        background-color: #f39c12;
+        margin-left: 10px;
+      }
+
+      .manual-qr-btn:hover {
+        background-color: #e67e22;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>💊 AI Medicine Scanner</h1>
+
+      <!-- ORIGINAL MEDICINE INFO FEATURE -->
+      <section>
+        <h2>🔬 Medicine Information</h2>
+        <p>
+          Upload a medicine image to get detailed information about the
+          medicine.
+        </p>
+
+        <form id="upload-form">
+          <label for="image-file">Choose a medicine image:</label>
+          <input
+            type="file"
+            id="image-file"
+            name="image"
+            accept="image/*"
+            required
+          />
+          <button type="submit">Get Medicine Info</button>
+        </form>
+
+        <h3>Medicine Information Result:</h3>
+        <div id="result-box" class="result-box">
+          Waiting for you to upload an image...
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- NEW AUTHENTICITY VERIFICATION FEATURE -->
+      <section>
+        <h2>🔍 Medicine Authenticity Verification</h2>
+        <p>Check if your medicine is genuine or potentially counterfeit</p>
+
+        <form id="verify-form">
+          <label for="verify-image-file"
+            >Choose a medicine image for verification:</label
+          >
+          <input
+            type="file"
+            id="verify-image-file"
+            name="image"
+            accept="image/*"
+            required
+          />
+          <button type="submit">Verify Authenticity</button>
+        </form>
+
+        <h3>Verification Result:</h3>
+        <div id="verify-result-box" class="result-box">
+          Waiting for verification...
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <!-- COMPLETE SCAN FEATURE -->
+      <section>
+        <h2>📋 Complete Medicine Scan</h2>
+        <p>
+          Get both medicine information and authenticity verification in one
+          scan
+        </p>
+
+        <form id="complete-scan-form">
+          <label for="complete-scan-file"
+            >Choose a medicine image for complete analysis:</label
+          >
+          <input
+            type="file"
+            id="complete-scan-file"
+            name="image"
+            accept="image/*"
+            required
+          />
+          <button type="submit">Run Complete Scan</button>
+        </form>
+
+        <h3>Complete Scan Result:</h3>
+        <div id="complete-scan-result-box" class="result-box">
+          Waiting for complete scan...
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // ORIGINAL FUNCTIONALITY - UNCHANGED
+      const form = document.getElementById("upload-form");
+      const resultBox = document.getElementById("result-box");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        resultBox.textContent = "Processing...";
+        resultBox.className = "result-box";
+
+        const fileInput = document.getElementById("image-file");
+        if (!fileInput.files.length) {
+          resultBox.textContent = "Please select an image.";
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("image", fileInput.files[0]);
+
+        try {
+          const response = await fetch("http://127.0.0.1:5000/api/read-text", {
+            method: "POST",
+            body: formData,
+          });
+
+          const result = await response.json();
+          resultBox.textContent = JSON.stringify(result, null, 2);
+        } catch (error) {
+          console.error("Error:", error);
+          resultBox.textContent =
+            "A critical error occurred. Is your Python app.py server running?";
+        }
+      });
+
+      // NEW AUTHENTICITY VERIFICATION FUNCTIONALITY
+      const verifyForm = document.getElementById("verify-form");
+      const verifyResultBox = document.getElementById("verify-result-box");
+
+      verifyForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        verifyResultBox.textContent = "Verifying authenticity...";
+        verifyResultBox.className = "result-box";
+
+        const fileInput = document.getElementById("verify-image-file");
+        if (!fileInput.files.length) {
+          verifyResultBox.textContent = "Please select an image.";
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("image", fileInput.files[0]);
+
+        try {
+          const response = await fetch(
+            "http://127.0.0.1:5000/api/verify-authenticity",
+            {
+              method: "POST",
+              body: formData,
+            }
+          );
+
+          const result = await response.json();
+
+          if (result.success) {
+            const auth = result.authenticity_verification;
+
+            // Set status color based on authenticity
+            let statusClass = "status-unknown";
+            let boxClass = "warning";
+            if (auth.is_authentic && auth.risk_score < 20) {
+              statusClass = "status-genuine";
+              boxClass = "authentic";
+            } else if (auth.risk_score >= 40) {
+              statusClass = "status-counterfeit";
+              boxClass = "suspicious";
+            }
+
+            let statusText =
+              auth.is_authentic && auth.risk_score < 20
+                ? "✅ GENUINE MEDICINE"
+                : "❌ SUSPECTED COUNTERFEIT";
+
+            verifyResultBox.innerHTML = `
+<div class="status-indicator ${statusClass}">${statusText}</div>
+
+📊 <strong>Risk Score:</strong> ${auth.risk_score}/100
+🎯 <strong>Confidence Level:</strong> ${auth.confidence_level.toUpperCase()}
+🏭 <strong>Manufacturer:</strong> ${auth.manufacturer}
+🔢 <strong>Batch Number:</strong> ${auth.batch_number}
+📅 <strong>Expiry Date:</strong> ${auth.expiry_date}
+⏰ <strong>Verified:</strong> ${new Date(
+              auth.verification_timestamp
+            ).toLocaleString()}
+
+💡 <strong>Recommendation:</strong> ${auth.recommendation}
+
+${
+  auth.red_flags.length > 0
+    ? `
+⚠️ <strong>Red Flags Detected:</strong><br>
+${auth.red_flags.map((flag) => `• ${flag}`).join("<br>")}
+`
+    : "✅ <strong>No red flags detected</strong>"
+}
+
+${
+  auth.detailed_analysis
+    ? `
+<br>🔍 <strong>Detailed Analysis:</strong><br>
+• Spelling Checks: ${auth.detailed_analysis.spelling_checks} errors<br>
+• Date Checks: ${auth.detailed_analysis.date_checks} issues<br>
+• Batch Checks: ${auth.detailed_analysis.batch_checks} problems<br>
+• Format Checks: ${auth.detailed_analysis.format_checks} errors<br>
+• Packaging Checks: ${auth.detailed_analysis.packaging_checks} issues<br>
+• Total Checks Performed: ${auth.detailed_analysis.total_checks_performed}
+`
+    : ""
+}
+
+${
+  result.medicine_info
+    ? `
+<br>💊 <strong>Medicine Information:</strong><br>
+• Name: ${result.medicine}<br>
+• Common Brands: ${result.medicine_info.common_brand_names}<br>
+• Scientific Name: ${result.medicine_info.scientific_name}
+`
+    : "❓ <strong>Medicine not recognized in database</strong>"
+}
+      `;
+
+            verifyResultBox.className = `result-box ${boxClass}`;
+          } else {
+            verifyResultBox.textContent =
+              "Verification failed: " + (result.error || "Unknown error");
+            verifyResultBox.className = "result-box warning";
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          verifyResultBox.textContent =
+            "Error during verification. Is your server running?";
+          verifyResultBox.className = "result-box warning";
+        }
+      });
+
+      // COMPLETE SCAN FUNCTIONALITY
+      // COMPLETE SCAN FUNCTIONALITY
+      const completeScanForm = document.getElementById("complete-scan-form");
+      const completeScanResultBox = document.getElementById(
+        "complete-scan-result-box"
+      );
+
+      completeScanForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        completeScanResultBox.textContent = "Running complete analysis...";
+        completeScanResultBox.className = "result-box";
+
+        const fileInput = document.getElementById("complete-scan-file");
+        if (!fileInput.files.length) {
+          completeScanResultBox.textContent = "Please select an image.";
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("image", fileInput.files[0]);
+
+        try {
+          const response = await fetch(
+            "http://127.0.0.1:5000/api/complete-scan",
+            {
+              method: "POST",
+              body: formData,
+            }
+          );
+
+          const result = await response.json();
+
+          if (result.success) {
+            const auth = result.authenticity_verification;
+
+            // Set status color based on authenticity
+            let statusClass = "status-unknown";
+            let boxClass = "warning";
+            if (auth.is_authentic && auth.risk_score < 20) {
+              statusClass = "status-genuine";
+              boxClass = "authentic";
+            } else if (auth.risk_score >= 40) {
+              statusClass = "status-counterfeit";
+              boxClass = "suspicious";
+            }
+
+            let statusText =
+              auth.is_authentic && auth.risk_score < 20
+                ? "✅ GENUINE MEDICINE"
+                : "❌ SUSPECTED COUNTERFEIT";
+
+            completeScanResultBox.innerHTML = `
+<div class="status-indicator ${statusClass}">${statusText}</div>
+
+🔍 <strong>AUTHENTICITY VERIFICATION</strong><br>
+📊 Risk Score: ${auth.risk_score}/100<br>
+🎯 Confidence: ${auth.confidence_level.toUpperCase()}<br>
+🏭 Manufacturer: ${auth.manufacturer}<br>
+🔢 Batch: ${auth.batch_number}<br>
+📅 Expiry: ${auth.expiry_date}<br>
+💡 Recommendation: ${auth.recommendation}
+
+${
+  auth.red_flags.length > 0
+    ? `
+<br>⚠️ <strong>Red Flags:</strong><br>
+${auth.red_flags.map((flag) => `• ${flag}`).join("<br>")}
+`
+    : "<br>✅ No red flags detected"
+}
+
+${
+  auth.detailed_analysis
+    ? `
+<br>🔍 <strong>Detailed Analysis:</strong><br>
+• Spelling Checks: ${auth.detailed_analysis.spelling_checks} errors<br>
+• Date Checks: ${auth.detailed_analysis.date_checks} issues<br>
+• Batch Checks: ${auth.detailed_analysis.batch_checks} problems<br>
+• Format Checks: ${auth.detailed_analysis.format_checks} errors<br>
+• Packaging Checks: ${auth.detailed_analysis.packaging_checks} issues
+`
+    : ""
+}
+
+${
+  result.medicine_info
+    ? `
+<br>💊 <strong>MEDICINE INFORMATION</strong><br>
+• Medicine: ${result.medicine}<br>
+• Scientific Name: ${result.medicine_info.scientific_name}<br>
+• Common Brands: ${result.medicine_info.common_brand_names}<br>
+• Usage: ${result.medicine_info.usage}<br>
+• Dosage: ${result.medicine_info.dosage}<br>
+• Safety: ${result.medicine_info.safety}
+`
+    : "<br>❓ Medicine not recognized in database"
+}
+      `;
+
+            completeScanResultBox.className = `result-box ${boxClass}`;
+          } else {
+            completeScanResultBox.textContent =
+              "Complete scan failed: " + (result.error || "Unknown error");
+            completeScanResultBox.className = "result-box warning";
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          completeScanResultBox.textContent =
+            "Error during complete scan. Is your server running?";
+          completeScanResultBox.className = "result-box warning";
+        }
+      });
+    </script>
+
+    <hr class="divider" />
+
+    <!-- QR CODE SCANNER -->
+    <section>
+      <h2>📱 QR Code Scanner</h2>
+      <p>Scan the QR code on your medicine strip for instant verification</p>
+
+      <div style="text-align: center; margin: 20px 0">
+        <button
+          id="start-camera-btn"
+          type="button"
+          style="background-color: #27ae60"
+        >
+          Start Camera
+        </button>
+        <button
+          id="stop-camera-btn"
+          type="button"
+          style="background-color: #e74c3c; display: none"
+        >
+          Stop Camera
+        </button>
+      </div>
+
+      <div id="camera-container" style="display: none; text-align: center">
+        <div style="position: relative; display: inline-block">
+          <video
+            id="qr-video"
+            width="400"
+            height="300"
+            style="
+              border: 2px solid #3498db;
+              border-radius: 10px;
+              background: #000;
+            "
+          ></video>
+          <div
+            style="
+              position: absolute;
+              top: 10px;
+              left: 10px;
+              background: rgba(0, 0, 0, 0.7);
+              color: white;
+              padding: 5px;
+              border-radius: 5px;
+            "
+          >
+            📱 Point camera at QR code
+          </div>
+        </div>
+        <div
+          id="cam-error"
+          style="color: #e74c3c; margin: 10px 0; font-weight: bold"
+        ></div>
+      </div>
+
+      <div id="qr-result" style="text-align: center; margin: 15px 0">
+        <strong>Status: </strong
+        ><span id="qr-status" style="color: #e74c3c">Camera not started</span>
+      </div>
+
+      <h3>QR Scan Result:</h3>
+      <div id="qr-result-box" class="result-box">
+        QR code result will appear here...
+      </div>
+    </section>
+
+    <!-- QR Code Scanning Library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+    <script>
+      // QR Code Scanning Functionality
+      const startCameraBtn = document.getElementById("start-camera-btn");
+      const stopCameraBtn = document.getElementById("stop-camera-btn");
+      const cameraContainer = document.getElementById("camera-container");
+      const qrVideo = document.getElementById("qr-video");
+      const camError = document.getElementById("cam-error");
+      const qrStatus = document.getElementById("qr-status");
+      const qrResultBox = document.getElementById("qr-result-box");
+
+      let stream = null;
+      let scanning = false;
+
+      // Start camera for QR scanning
+      startCameraBtn.addEventListener("click", async () => {
+        await startCamera();
+      });
+
+      // Stop camera
+      stopCameraBtn.addEventListener("click", () => {
+        stopCamera();
+      });
+
+      async function startCamera() {
+        try {
+          camError.textContent = "";
+          qrStatus.textContent = "Starting camera...";
+          qrStatus.style.color = "#f39c12";
+
+          // Simple constraints that work on most devices
+          const constraints = {
+            video: {
+              facingMode: "environment", // Use rear camera
+            },
+            audio: false,
+          };
+
+          // Get camera stream
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+          // Set video source
+          qrVideo.srcObject = stream;
+
+          // When video can play, show the camera
+          qrVideo.oncanplay = () => {
+            cameraContainer.style.display = "block";
+            startCameraBtn.style.display = "none";
+            stopCameraBtn.style.display = "inline-block";
+            qrStatus.textContent = "Camera active - Point at QR code";
+            qrStatus.style.color = "#27ae60";
+
+            // Start QR scanning
+            scanning = true;
+            scanQRCode();
+          };
+
+          // Play the video
+          await qrVideo.play();
+        } catch (err) {
+          console.error("Camera error:", err);
+          let errorMsg = "Cannot access camera: ";
+
+          if (err.name === "NotAllowedError") {
+            errorMsg += "Camera permission denied. Please allow camera access.";
+          } else if (err.name === "NotFoundError") {
+            errorMsg += "No camera found on this device.";
+          } else if (err.name === "NotSupportedError") {
+            errorMsg += "Camera not supported in this browser.";
+          } else if (err.name === "NotReadableError") {
+            errorMsg += "Camera is already in use by another application.";
+          } else {
+            errorMsg += err.message;
+          }
+
+          camError.textContent = errorMsg;
+          qrStatus.textContent = "Camera error";
+          qrStatus.style.color = "#e74c3c";
+        }
+      }
+
+      function stopCamera() {
+        scanning = false;
+        if (stream) {
+          stream.getTracks().forEach((track) => {
+            track.stop();
+          });
+          stream = null;
+        }
+        cameraContainer.style.display = "none";
+        startCameraBtn.style.display = "inline-block";
+        stopCameraBtn.style.display = "none";
+        qrStatus.textContent = "Camera stopped";
+        qrStatus.style.color = "#e74c3c";
+        qrResultBox.textContent = "QR code result will appear here...";
+      }
+
+      // QR Code Scanning Function
+      function scanQRCode() {
+        if (!scanning) return;
+
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+
+        function tick() {
+          if (!scanning) return;
+
+          if (
+            qrVideo.readyState === qrVideo.HAVE_ENOUGH_DATA &&
+            qrVideo.videoWidth > 0
+          ) {
+            canvas.width = qrVideo.videoWidth;
+            canvas.height = qrVideo.videoHeight;
+            context.drawImage(qrVideo, 0, 0, canvas.width, canvas.height);
+
+            const imageData = context.getImageData(
+              0,
+              0,
+              canvas.width,
+              canvas.height
+            );
+            const code = jsQR(
+              imageData.data,
+              imageData.width,
+              imageData.height,
+              {
+                inversionAttempts: "dontInvert",
+              }
+            );
+
+            if (code) {
+              console.log("QR Code detected:", code.data);
+              qrStatus.textContent = "QR Code Detected! Processing...";
+              qrStatus.style.color = "#27ae60";
+              processQRCode(code.data);
+              stopCamera();
+              return;
+            }
+          }
+
+          requestAnimationFrame(tick);
+        }
+
+        tick();
+      }
+
+      // Process detected QR code
+      async function processQRCode(qrData) {
+        qrResultBox.textContent = "Processing QR code data...";
+        qrResultBox.className = "result-box";
+
+        try {
+          const response = await fetch("http://127.0.0.1:5000/api/verify-qr", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ qr_data: qrData }),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            displayQRResult(result);
+          } else {
+            qrResultBox.textContent =
+              "QR verification failed: " + (result.error || "Unknown error");
+            qrResultBox.className = "result-box warning";
+          }
+        } catch (error) {
+          console.error("QR processing error:", error);
+          qrResultBox.textContent =
+            "Error processing QR code: " + error.message;
+          qrResultBox.className = "result-box warning";
+        }
+      }
+
+      function displayQRResult(result) {
+        const auth = result.authenticity_verification;
+
+        // Set status color based on authenticity
+        let statusClass = "status-unknown";
+        let boxClass = "warning";
+        if (auth.is_authentic && auth.risk_score < 20) {
+          statusClass = "status-genuine";
+          boxClass = "authentic";
+        } else if (auth.risk_score >= 40) {
+          statusClass = "status-counterfeit";
+          boxClass = "suspicious";
+        }
+
+        let statusText =
+          auth.is_authentic && auth.risk_score < 20
+            ? "✅ GENUINE MEDICINE"
+            : "❌ SUSPECTED COUNTERFEIT";
+
+        qrResultBox.innerHTML = `
+<div class="status-indicator ${statusClass}">${statusText}</div>
+
+🔍 <strong>QR CODE VERIFICATION</strong><br>
+📊 Risk Score: ${auth.risk_score}/100<br>
+🎯 Confidence: ${auth.confidence_level.toUpperCase()}<br>
+🏭 Manufacturer: ${auth.manufacturer}<br>
+🔢 Batch Number: ${auth.batch_number}<br>
+📅 Expiry Date: ${auth.expiry_date}<br>
+💡 Recommendation: ${auth.recommendation}
+
+${
+  auth.red_flags.length > 0
+    ? `
+<br>⚠️ <strong>Red Flags:</strong><br>
+${auth.red_flags.map((flag) => `• ${flag}`).join("<br>")}
+`
+    : "<br>✅ No red flags detected"
+}
+
+${
+  result.medicine_info
+    ? `
+<br>💊 <strong>MEDICINE INFORMATION</strong><br>
+• Name: ${result.medicine}<br>
+• Scientific Name: ${result.medicine_info.scientific_name}<br>
+• Common Brands: ${result.medicine_info.common_brand_names}<br>
+• Usage: ${result.medicine_info.usage}<br>
+• Dosage: ${result.medicine_info.dosage}<br>
+• Safety: ${result.medicine_info.safety}
+`
+    : "<br>❓ Medicine not recognized in database"
+}
+
+${
+  result.qr_data
+    ? `
+<br>📱 <strong>QR CODE DATA</strong><br>
+• Data Type: ${result.qr_data.data_type}<br>
+• Verification Source: ${result.qr_data.verification_source}<br>
+• Raw Data Preview: ${result.qr_data.raw_data.substring(0, 50)}...
+`
+    : ""
+}
+    `;
+
+        qrResultBox.className = `result-box ${boxClass}`;
+      }
+    </script>
+
+    <!-- <hr class="divider" />
+
+    NEW QR CODE SCANNING FEATURE_______________
+    <section>
+      <h2>📱 QR Code Scanner</h2>
+      <p>Scan the QR code on your medicine strip for instant verification</p>
+
+      <div style="text-align: center; margin: 20px 0">
+        <button
+          id="start-camera-btn"
+          type="button"
+          style="background-color: #27ae60"
+        >
+          Start Camera
+        </button>
+        <button
+          id="stop-camera-btn"
+          type="button"
+          style="background-color: #e74c3c; display: none"
+        >
+          Stop Camera
+        </button>
+        <button
+          id="manual-qr-btn"
+          type="button"
+          style="background-color: #f39c12; margin-left: 10px"
+        >
+          Manual QR Input
+        </button>
+      </div>
+
+      <div id="camera-container" style="display: none; text-align: center">
+        <div style="position: relative; display: inline-block">
+          <video
+            id="qr-video"
+            width="400"
+            height="300"
+            style="
+              border: 2px solid #3498db;
+              border-radius: 10px;
+              background: #000;
+            "
+          ></video>
+          <div
+            style="
+              position: absolute;
+              top: 10px;
+              left: 10px;
+              background: rgba(0, 0, 0, 0.7);
+              color: white;
+              padding: 5px;
+              border-radius: 5px;
+            "
+          >
+            📱 Point camera at QR code
+          </div>
+        </div>
+        <div
+          id="cam-error"
+          style="color: #e74c3c; margin: 10px 0; font-weight: bold"
+        ></div>
+      </div>
+
+      <div id="qr-result" style="text-align: center; margin: 15px 0">
+        <strong>Status: </strong
+        ><span id="qr-status" style="color: #e74c3c">Camera not started</span>
+      </div>
+
+      <h3>QR Scan Result:</h3>
+      <div id="qr-result-box" class="result-box">
+        QR code result will appear here...
+      </div>
+    </section> -->
+
+    <!-- QR Code Scanning Library___________________
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+    <script>
+      // QR Code Scanning Functionality
+      const startCameraBtn = document.getElementById("start-camera-btn");
+      const stopCameraBtn = document.getElementById("stop-camera-btn");
+      const manualQrBtn = document.getElementById("manual-qr-btn");
+      const cameraContainer = document.getElementById("camera-container");
+      const qrVideo = document.getElementById("qr-video");
+      const camError = document.getElementById("cam-error");
+      const qrStatus = document.getElementById("qr-status");
+      const qrResultBox = document.getElementById("qr-result-box");
+
+      let stream = null;
+      let scanning = false;
+
+      // Start camera for QR scanning
+      startCameraBtn.addEventListener("click", async () => {
+        await startCamera();
+      });
+
+      // Stop camera
+      stopCameraBtn.addEventListener("click", () => {
+        stopCamera();
+      });
+
+      // Manual QR input
+      manualQrBtn.addEventListener("click", () => {
+        manualQRInput();
+      });
+
+      async function startCamera() {
+        try {
+          camError.textContent = "";
+          qrStatus.textContent = "Starting camera...";
+          qrStatus.style.color = "#f39c12";
+
+          // Try different camera constraints
+          const constraints = {
+            video: {
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              facingMode: { ideal: "environment" }, // Prefer rear camera
+            },
+            audio: false,
+          };
+
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+          qrVideo.srcObject = stream;
+
+          // Wait for video to be ready
+          qrVideo.onloadedmetadata = () => {
+            qrVideo
+              .play()
+              .then(() => {
+                cameraContainer.style.display = "block";
+                startCameraBtn.style.display = "none";
+                stopCameraBtn.style.display = "inline-block";
+                qrStatus.textContent = "Camera active - Point at QR code";
+                qrStatus.style.color = "#27ae60";
+
+                // Start QR scanning
+                scanning = true;
+                scanQRCode();
+              })
+              .catch((err) => {
+                camError.textContent = "Cannot play video: " + err.message;
+              });
+          };
+
+          qrVideo.onerror = () => {
+            camError.textContent = "Video error occurred";
+          };
+        } catch (err) {
+          console.error("Camera error:", err);
+          let errorMsg = "Cannot access camera: ";
+
+          if (err.name === "NotAllowedError") {
+            errorMsg += "Camera permission denied. Please allow camera access.";
+          } else if (err.name === "NotFoundError") {
+            errorMsg += "No camera found on this device.";
+          } else if (err.name === "NotSupportedError") {
+            errorMsg += "Camera not supported in this browser.";
+          } else if (err.name === "NotReadableError") {
+            errorMsg += "Camera is already in use by another application.";
+          } else {
+            errorMsg += err.message;
+          }
+
+          camError.textContent = errorMsg;
+          qrStatus.textContent = "Camera error";
+          qrStatus.style.color = "#e74c3c";
+        }
+      }
+
+      function stopCamera() {
+        scanning = false;
+        if (stream) {
+          stream.getTracks().forEach((track) => {
+            track.stop();
+          });
+          stream = null;
+        }
+        cameraContainer.style.display = "none";
+        startCameraBtn.style.display = "inline-block";
+        stopCameraBtn.style.display = "none";
+        qrStatus.textContent = "Camera stopped";
+        qrStatus.style.color = "#e74c3c";
+        qrResultBox.textContent = "QR code result will appear here...";
+      }
+
+      // QR Code Scanning Function
+      function scanQRCode() {
+        if (!scanning) return;
+
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        let lastScanTime = 0;
+        const SCAN_INTERVAL = 500; // Scan every 500ms
+
+        function tick() {
+          if (!scanning) return;
+
+          const currentTime = Date.now();
+          if (currentTime - lastScanTime < SCAN_INTERVAL) {
+            requestAnimationFrame(tick);
+            return;
+          }
+
+          lastScanTime = currentTime;
+
+          if (
+            qrVideo.readyState === qrVideo.HAVE_ENOUGH_DATA &&
+            qrVideo.videoWidth > 0
+          ) {
+            canvas.width = qrVideo.videoWidth;
+            canvas.height = qrVideo.videoHeight;
+            context.drawImage(qrVideo, 0, 0, canvas.width, canvas.height);
+
+            const imageData = context.getImageData(
+              0,
+              0,
+              canvas.width,
+              canvas.height
+            );
+            const code = jsQR(
+              imageData.data,
+              imageData.width,
+              imageData.height,
+              {
+                inversionAttempts: "dontInvert",
+              }
+            );
+
+            if (code) {
+              console.log("QR Code detected:", code.data);
+              qrStatus.textContent = "QR Code Detected! Processing...";
+              qrStatus.style.color = "#27ae60";
+              processQRCode(code.data);
+              stopCamera();
+              return;
+            }
+          }
+
+          requestAnimationFrame(tick);
+        }
+
+        tick();
+      }
+
+      // Process detected QR code
+      async function processQRCode(qrData) {
+        qrResultBox.textContent = "Processing QR code data...";
+        qrResultBox.className = "result-box";
+
+        try {
+          // Send QR code data to backend for verification
+          const response = await fetch("http://127.0.0.1:5000/api/verify-qr", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ qr_data: qrData }),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            displayQRResult(result);
+          } else {
+            qrResultBox.textContent =
+              "QR verification failed: " + (result.error || "Unknown error");
+            qrResultBox.className = "result-box warning";
+          }
+        } catch (error) {
+          console.error("QR processing error:", error);
+          qrResultBox.textContent =
+            "Error processing QR code: " + error.message;
+          qrResultBox.className = "result-box warning";
+        }
+      }
+
+      function displayQRResult(result) {
+        const auth = result.authenticity_verification;
+
+        // Set status color based on authenticity
+        let statusClass = "status-unknown";
+        let boxClass = "warning";
+        if (auth.is_authentic && auth.risk_score < 20) {
+          statusClass = "status-genuine";
+          boxClass = "authentic";
+        } else if (auth.risk_score >= 40) {
+          statusClass = "status-counterfeit";
+          boxClass = "suspicious";
+        }
+
+        let statusText =
+          auth.is_authentic && auth.risk_score < 20
+            ? "✅ GENUINE MEDICINE"
+            : "❌ SUSPECTED COUNTERFEIT";
+
+        qrResultBox.innerHTML = `
+                <div class="status-indicator ${statusClass}">${statusText}</div>
+
+                🔍 <strong>QR CODE VERIFICATION</strong><br>
+                📊 Risk Score: ${auth.risk_score}/100<br>
+                🎯 Confidence: ${auth.confidence_level.toUpperCase()}<br>
+                🏭 Manufacturer: ${auth.manufacturer}<br>
+                🔢 Batch Number: ${auth.batch_number}<br>
+                📅 Expiry Date: ${auth.expiry_date}<br>
+                💡 Recommendation: ${auth.recommendation}
+
+                ${
+                  auth.red_flags.length > 0
+                    ? `
+                <br>⚠️ <strong>Red Flags:</strong><br>
+                ${auth.red_flags.map((flag) => `• ${flag}`).join("<br>")}
+                `
+                    : "<br>✅ No red flags detected"
+                }
+
+                ${
+                  result.medicine_info
+                    ? `
+                <br>💊 <strong>MEDICINE INFORMATION</strong><br>
+                • Name: ${result.medicine}<br>
+                • Scientific Name: ${result.medicine_info.scientific_name}<br>
+                • Common Brands: ${result.medicine_info.common_brand_names}<br>
+                • Usage: ${result.medicine_info.usage}<br>
+                • Dosage: ${result.medicine_info.dosage}<br>
+                • Safety: ${result.medicine_info.safety}
+                `
+                    : "<br>❓ Medicine not recognized in database"
+                }
+
+                ${
+                  result.qr_data
+                    ? `
+                <br>📱 <strong>QR CODE DATA</strong><br>
+                • Data Type: ${result.qr_data.data_type}<br>
+                • Verification Source: ${result.qr_data.verification_source}<br>
+                • Raw Data Preview: ${result.qr_data.raw_data.substring(0, 50)}...
+                `
+                    : ""
+                }
+                `;
+
+        qrResultBox.className = `result-box ${boxClass}`;
+      }
+
+      // Manual QR code input (fallback)
+      function manualQRInput() {
+        const qrData = prompt(
+          "Enter QR code data manually (you can test with this sample):\n(01)12345678901234(10)ABC123(17)251231",
+          "(01)12345678901234(10)ABC123(17)251231"
+        );
+        if (qrData) {
+          processQRCode(qrData);
+        }
+      }
+
+      // Test with sample QR data
+      function testWithSampleQR() {
+        const sampleQR = "(01)12345678901234(10)ABC123(17)251231";
+        processQRCode(sampleQR);
+      }
+
+      // Add test button for development
+      const testBtn = document.createElement("button");
+      testBtn.textContent = "Test with Sample QR";
+      testBtn.style.backgroundColor = "#9b59b6";
+      testBtn.style.marginLeft = "10px";
+      testBtn.onclick = testWithSampleQR;
+      document.querySelector("#manual-qr-btn").parentNode.appendChild(testBtn);
+    </script> -->
+  </body>
+</html>
+
+<!--________________________________________ above deepseek_____________________________ -->
+
+<!-- ________________________________________original_________________________________________ -->
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Medicine Tester</title>
+
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 600px;
+        margin: 40px auto;
+      }
+
+      #result-box {
+        background-color: #f0f0f0;
+        border: 1px solid #ccc;
+        padding: 10px;
+        margin-top: 20px;
+        white-space: pre-wrap;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>My AI Medicine Info Tester</h1>
+    <p>This will test your Python app running on port 5000.</p>
+
+    <form id="upload-form">
+      <label for="image-file">Choose a medicine image:</label>
+      <input type="file" id="image-file" name="image" accept="image/*" />
+      <button type="submit">Get Info</button>
+    </form>
+
+    <h2>Result:</h2>
+    <div id="result-box">Waiting for you to upload an image...</div>
+
+    <script>
+      const form = document.getElementById("upload-form");
+      const resultBox = document.getElementById("result-box");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault(); // Prevent page reload
+        resultBox.textContent = "Processing...";
+
+        const fileInput = document.getElementById("image-file");
+        if (!fileInput.files.length) {
+          resultBox.textContent = "Please select an image.";
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("image", fileInput.files[0]);
+
+        try {
+          const response = await fetch(
+            "http://127.0.0.1:5000/api/read-text",
+            {
+              method: "POST",
+              body: formData,
+            }
+          );
+
+          const result = await response.json();
+
+          // Show the JSON response in a formatted way
+          resultBox.textContent = JSON.stringify(result, null, 2);
+        } catch (error) {
+          console.error("Error:", error);
+          resultBox.textContent =
+            "A critical error occurred. Is your Python app.py server running?";
+        }
+      });
+    </script>
+  </body>
+</html> -->

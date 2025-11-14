@@ -1,0 +1,262 @@
+/* === 🌿 General Fixes === */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  color: #1e293b;
+  background-color: #f8fafc;
+}
+
+/* === ✅ Radix Select Dropdown Fix === */
+[data-radix-select-content],
+[data-radix-popper-content-wrapper] > div[data-state="open"] {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+  color: #1e293b !important;
+  font-size: 14px !important;
+  z-index: 99999 !important;
+}
+
+[data-radix-select-item] {
+  padding: 8px 12px !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease;
+}
+
+[data-radix-select-item][data-highlighted] {
+  background-color: #f0f9ff !important;
+  color: #0284c7 !important;
+}
+
+/* === Scrollbar for long dropdowns === */
+[data-radix-select-viewport]::-webkit-scrollbar {
+  width: 6px;
+}
+[data-radix-select-viewport]::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 6px;
+}
+
+/* === ✅ Slider (Max Fee) === */
+[data-slot="slider-track"] {
+  background-color: #e2e8f0 !important;
+  height: 6px !important;
+  border-radius: 9999px !important;
+  position: relative !important;
+}
+
+[data-slot="slider-range"] {
+  background-color: #000 !important;
+  height: 6px !important;
+  border-radius: 9999px !important;
+}
+
+[data-slot="slider-thumb"] {
+  width: 16px !important;
+  height: 16px !important;
+  background-color: white !important;
+  border: 2px solid #00bfa6 !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+  box-shadow: 0 0 6px rgba(0, 191, 166, 0.4);
+  transition: transform 0.15s ease;
+}
+[data-slot="slider-thumb"]:hover {
+  transform: scale(1.1);
+}
+
+/* === ✅ Popover (Calendar Wrapper) === */
+[data-radix-popper-content-wrapper] > div[data-state="open"] {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+  padding: 10px !important;
+  color: #1e293b !important;
+  z-index: 999999 !important;
+  animation: fadeInScale 0.2s ease-out forwards;
+}
+
+@keyframes fadeInScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* === ✅ React-Day-Picker Calendar Fix === */
+.rdp {
+  font-family: "Inter", sans-serif !important;
+  font-size: 14px !important;
+  background: #ffffff !important;
+  border-radius: 12px !important;
+  padding: 10px !important;
+  width: fit-content !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.rdp-caption {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  font-weight: 600 !important;
+  margin-bottom: 8px !important;
+}
+
+.rdp-caption_label {
+  color: #0f172a !important;
+  font-size: 15px !important;
+}
+
+.rdp-nav {
+  display: flex !important;
+  justify-content: space-between !important;
+  padding: 0 10px !important;
+}
+
+.rdp-head_row,
+.rdp-row {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr) !important;
+  justify-items: center !important;
+  margin: 4px 0 !important;
+}
+
+.rdp-day {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.rdp-day:hover {
+  background-color: #e0f7f5 !important;
+  color: #00bfa6 !important;
+}
+
+.rdp-day_selected {
+  background: linear-gradient(135deg, #00bfa6, #2196f3) !important;
+  color: white !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 6px rgba(0, 191, 166, 0.4);
+}
+
+.rdp-day_disabled {
+  color: #cbd5e1 !important;
+  cursor: not-allowed !important;
+}
+
+/* === ✅ Payment Button Styling === */
+button[data-variant="outline"]:hover {
+  background-color: #e0f7f5 !important;
+  color: #00bfa6 !important;
+}
+
+.payment-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  font-size: 14px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.payment-button.active {
+  background: linear-gradient(135deg, #00bfa6, #2196f3);
+  color: white !important;
+  border: none !important;
+  box-shadow: 0 4px 10px rgba(0, 191, 166, 0.3);
+}
+
+.payment-button.inactive:hover {
+  background-color: #e0f7f5 !important;
+  color: #00bfa6 !important;
+}
+
+/* ===== Remove Radix popper wrapper visual chrome =====
+   Make the auto-generated Radix wrapper fully transparent so only your inner card is visible.
+*/
+[data-radix-popper-content-wrapper] {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  pointer-events: none;               /* let the inner element handle pointer events */
+}
+
+[data-radix-popper-content-wrapper] > div[data-state="open"] {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  pointer-events: auto;               /* restore for the actual visible child */
+}
+
+/* ===== The actual visible calendar card =====
+   This will be the single white rounded card with shadow you want.
+*/
+.calendar-popover-inner {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 12px;
+  pointer-events: auto;
+  position: relative;
+  z-index: 10020;                      /* high so it sits above other UI */
+}
+
+/* ensure DayPicker itself doesn't introduce another visible background */
+.rdp {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* make the internal daypicker card (if you still want the rdp card visuals)
+   use the inner container style (the .calendar-popover-inner handles it) */
+.rdp > * {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* 🧹 Final Cleanup for Radix Popover Ghost Layer */
+[data-radix-popper-content-wrapper]::before,
+[data-radix-popper-content-wrapper]::after {
+  content: none !important;
+}
+
+[data-radix-popper-content-wrapper],
+[data-radix-popper-content-wrapper] > div,
+[data-radix-popper-content-wrapper] > div[data-state="open"],
+[data-radix-popper-content-wrapper] > div[data-state="closed"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Ensure only our custom inner calendar box is visible */
+.calendar-popover-inner {
+  background: #ffffff !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+  padding: 12px !important;
+  position: relative !important;
+  z-index: 100000 !important;
+}
