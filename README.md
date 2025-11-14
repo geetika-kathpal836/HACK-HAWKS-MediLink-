@@ -255,6 +255,6 @@ See `API_REFERENCE.md` for complete API documentation.
 MIT License
 
 ---
-
+medicine to verify from ocr file or verify medicine images are in medicine images.zip folder
 **Last Updated**: November 14, 2025  
 **Version**: 1.0 - Complete Core Workflow
